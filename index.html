@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-инструменты для фрилансера</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1c2333;--mute:#7b8498;--line:#e8ecf4;--acc:#5b6cff;--acc2:#eef0ff;--r:20px;--ok:#12906b;--warn:#e5484d}
+body.dark{--bg:#0f1420;--card:#171e2e;--ink:#eef1f8;--mute:#9aa3b8;--line:#26304a;--acc:#7c8bff;--acc2:#232b45}
+*{box-sizing:border-box;margin:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .3s,color .3s;display:flex;justify-content:center;padding:20px}
+.app{width:100%;max-width:1400px;display:flex;gap:20px;height:calc(100vh - 40px);}
+
+/* --- Сайдбар --- */
+.sidebar{width:260px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar h1{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;padding-left:8px}
+.sidebar .sub{color:var(--mute);font-size:13px;margin-bottom:24px;padding-left:8px}
+.menu{display:flex;flex-direction:column;gap:6px}
+.menu button{border:0;background:transparent;padding:14px 16px;border-radius:14px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;transition:.2s;font-weight:600}
+.menu button:hover{background:var(--bg)}
+.menu button.on{background:var(--card);color:var(--ink);box-shadow:0 4px 15px rgba(40,55,110,.08)}
+.menu button .icon{font-size:18px}
+.sidebar-bottom{margin-top:auto;padding:8px}
+.theme-btn{width:100%;border:0;background:var(--bg);color:var(--mute);padding:12px;border-radius:14px;font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;font-weight:600}
+.theme-btn:hover{background:var(--line)}
+
+/* --- Рабочая зона --- */
+.main{flex:1;background:var(--card);border-radius:24px;box-shadow:0 10px 40px rgba(40,55,110,.06);padding:28px;overflow-y:auto;display:flex;flex-direction:column}
+.view{display:none;flex-direction:column;height:100%;animation:in .3s ease}
+.view.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* --- QR вид --- */
+.qr-layout{display:grid;grid-template-columns:1fr 380px;gap:32px;height:100%}
+.qr-settings{display:flex;flex-direction:column;overflow-y:auto;padding-right:8px}
+.qr-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);border-radius:20px;padding:24px;position:sticky;top:0}
+.qr-box{background:#fff;border-radius:20px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+.qr-box svg{width:240px;height:240px;display:block}
+
+/* --- Новый красивый переключатель --- */
+.qr-switch { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 24px; overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+.qr-switch::-webkit-scrollbar { display: none; }
+.qr-switch button { flex: 1; border: 0; background: transparent; padding: 10px 14px; border-radius: 8px; font: inherit; font-size: 13px; color: var(--mute); cursor: pointer; transition: 0.2s; white-space: nowrap; font-weight: 600; text-align: center; }
+.qr-switch button:hover { background: var(--line); color: var(--ink); }
+.qr-switch button.on { background: var(--card); color: var(--acc); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+/* --- Формы --- */
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px 4px;font-weight:600}
+input,textarea,select{width:100%;border:2px solid transparent;background:var(--bg);border-radius:14px;padding:12px 16px;font:inherit;font-size:14px;color:var(--ink);outline:0;transition:.2s}
+textarea{resize:vertical;min-height:80px}
+input:focus,textarea:focus,select:focus{background:var(--card);border-color:var(--acc2);box-shadow:0 0 0 4px var(--acc2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;font:inherit;font-size:14px;font-weight:600;padding:12px 20px;border-radius:12px;cursor:pointer;transition:.2s}
+.pri{background:var(--acc);color:#fff}
+.pri:hover{filter:brightness(1.1)}
+.sec{background:var(--bg);color:var(--ink)}
+.sec:hover{background:var(--line)}
+
+/* --- QR настройки --- */
+.svc{display:grid;grid-template-columns:1fr 100px 36px;gap:8px;margin-top:6px}
+.x{border:0;border-radius:8px;background:var(--bg);color:var(--mute);font-size:16px;cursor:pointer;transition:.2s}
+.x:hover{background:#ffe9ec;color:var(--warn)}
+.add{background:var(--acc2);color:var(--acc);margin-top:8px;width:100%}
+.pills{display:flex;gap:6px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.pill{border:0;background:var(--card);border-radius:20px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--mute);transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.pill.on{background:var(--acc2);color:var(--acc)}
+.colors{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:.2s}
+.dot.on{box-shadow:0 0 0 2px var(--acc);transform:scale(1.1)}
+input[type=color]{width:28px;height:28px;padding:0;border-radius:50%;border:0;background:none;cursor:pointer}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts .btn{padding:8px 14px;font-size:13px}
+.lib{width:100%;margin-top:20px;text-align:left;border-top:1px solid var(--line);padding-top:14px}
+.li{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:6px 6px 6px 12px;margin-top:6px;font-size:13px}
+.li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li button{border:0;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer;background:var(--card);color:var(--ink)}
+.li .del:hover{color:var(--warn)}
+
+/* --- Записи --- */
+.notes-layout{display:grid;grid-template-columns:1fr 380px;gap:32px;height:100%}
+.notes-form{display:flex;flex-direction:column;overflow-y:auto;padding-right:8px}
+.notes-list{background:var(--bg);border-radius:20px;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.rec{background:var(--card);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.rec .info{flex:1;min-width:0}
+.rec .t{font-weight:600;font-size:14px;word-break:break-word}
+.rec .meta{font-size:12px;color:var(--mute);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.rec .price{font-weight:700;color:var(--ok);white-space:nowrap}
+.rec .time{color:var(--acc);font-weight:600}
+.rec .rem{border:0;background:transparent;color:var(--mute);font-size:16px;cursor:pointer;border-radius:6px;width:24px;height:24px;line-height:1}
+.rec .rem:hover{background:#ffe9ec;color:var(--warn)}
+.rec.done .t{text-decoration:line-through;opacity:.5}
+.check{border:2px solid var(--line);background:transparent;width:20px;height:20px;border-radius:50%;cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
+.check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:20px}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stats div{flex:1;background:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--mute)}
+.stats b{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+
+/* --- Кошелек --- */
+.wallet-layout{display:grid;grid-template-columns:1fr 380px;gap:32px;height:100%}
+.wallet-form{display:flex;flex-direction:column;overflow-y:auto;padding-right:8px}
+.wallet-list{background:var(--bg);border-radius:20px;padding:20px;overflow-y:auto}
+.balance{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;border:1px solid var(--line)}
+.balance .lbl{font-size:13px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.balance .val{font-size:32px;font-weight:800;margin-top:4px;letter-spacing:-1px}
+.balance .val.neg{color:var(--warn)}
+.ops{display:flex;gap:10px;margin-top:14px}
+.ops button{flex:1;border:0;border-radius:12px;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.plus{background:#e6f6ef;color:var(--ok)}
+.plus:hover{background:#d3f0e3}
+.minus{background:#ffe9ec;color:var(--warn)}
+.minus:hover{background:#ffd6db}
+.op{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 16px;margin-top:8px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.op .amt{font-weight:700;margin-left:auto;white-space:nowrap}
+.op .amt.p{color:var(--ok)}.op .amt.m{color:var(--warn)}
+.op .date{font-size:12px;color:var(--mute)}
+.op .rem{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:16px;border-radius:6px;width:24px;height:24px;line-height:1}
+.op .rem:hover{background:#ffe9ec;color:var(--warn)}
+
+/* --- Тосты и адаптив --- */
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none;font-size:14px;font-weight:600;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){
+  .qr-layout,.notes-layout,.wallet-layout{grid-template-columns:1fr}
+  .qr-preview{position:static;order:-1}
+  .sidebar{width:80px}
+  .sidebar h1,.sidebar .sub,.menu button .text{display:none}
+  .menu button{justify-content:center;padding:16px}
+  .theme-btn span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Сайдбар -->
+  <div class="sidebar">
+    <h1>QR Freelance</h1>
+    <div class="sub">Твой рабочий стол</div>
+    <div class="menu" id="menu">
+      <button class="on" data-f="qr"><span class="icon">📱</span><span class="text">QR-коды</span></button>
+      <button data-f="notes"><span class="icon">📝</span><span class="text">Записи</span></button>
+      <button data-f="wallet"><span class="icon">💰</span><span class="text">Кошелёк</span></button>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="theme-btn" id="themeBtn"><span>🌓</span><span>Сменить тему</span></button>
+    </div>
+  </div>
+
+  <!-- Рабочая зона -->
+  <div class="main">
+    
+    <!-- VIEW: QR -->
+    <div class="view on" id="v-qr">
+      <div class="qr-layout">
+        
+        <!-- Настройки слева -->
+        <div class="qr-settings">
+          
+          <!-- КРАСИВЫЙ ПЕРЕКЛЮЧАТЕЛЬ -->
+          <div class="qr-switch" id="qrSwitch">
+            <button class="on" data-t="menu">Услуги</button>
+            <button data-t="link">Ссылка</button>
+            <button data-t="card">Визитка</button>
+            <button data-t="chat">Чат</button>
+            <button data-t="note">Заметка</button>
+            <button data-t="bank">Реквизиты</button>
+            <button data-t="pay">Оплата</button>
+          </div>
+
+          <!-- Блок Услуги -->
+          <div id="p-menu" class="qr-form">
+            <div class="two">
+              <div><label>Имя</label><input id="name" placeholder="Анна Смирнова"></div>
+              <div><label>Профессия</label><input id="role" placeholder="Дизайнер"></div>
+            </div>
+            <label>Услуги</label>
+            <div id="svcs"></div>
+            <button class="btn add" id="addS">+ Добавить услугу</button>
+            <div class="two">
+              <div><label>Контакт</label><input id="cont" placeholder="@anna_design"></div>
+              <div><label>Валюта</label><input id="cur" value="₽" maxlength="3"></div>
+            </div>
+          </div>
+
+          <!-- Блок Ссылка -->
+          <div id="p-link" class="qr-form hide">
+            <label>Ссылка на портфолио, Telegram, Behance…</label>
+            <input id="url" placeholder="@anna_design или https://…">
+            <label>Подпись под QR</label>
+            <input id="ltitle" placeholder="Моё портфолио">
+          </div>
+
+          <!-- Блок Чат -->
+          <div id="p-chat" class="qr-form hide">
+            <label>Мессенджер</label>
+            <select id="wapp"><option value="wa">WhatsApp</option><option value="tg">Telegram</option></select>
+            <label>Номер или ник</label><input id="wnum" placeholder="+7 900 000-00-00 или @anna_design">
+            <label>Сообщение клиента (WhatsApp)</label><input id="wmsg" placeholder="Здравствуйте! Хочу заказать логотип">
+          </div>
+
+          <!-- Блок Визитка -->
+          <div id="p-card" class="qr-form hide">
+            <div class="two">
+              <div><label>Имя</label><input id="cn" placeholder="Анна Смирнова"></div>
+              <div><label>Профессия</label><input id="cr" placeholder="Дизайнер"></div>
+              <div><label>Телефон</label><input id="ct" placeholder="+7 900 000-00-00"></div>
+              <div><label>Почта</label><input id="ce" placeholder="anna@mail.ru"></div>
+            </div>
+            <label>Сайт или портфолио</label>
+            <input id="cu" placeholder="anna.design">
+          </div>
+
+          <!-- Блок Заметка -->
+          <div id="p-note" class="qr-form hide">
+            <label>Заголовок</label>
+            <input id="ntitle" placeholder="Условия работы">
+            <label>Текст</label>
+            <textarea id="ntext" placeholder="Оплата 50% предоплата. Правки — 2 круга. Срок 5–7 дней."></textarea>
+            <div style="font-size:12px;color:var(--mute);text-align:right;margin-top:4px" id="noteCount">0 символов</div>
+          </div>
+
+          <!-- Блок Реквизиты -->
+          <div id="p-bank" class="qr-form hide">
+            <div class="two">
+              <div><label>Получатель</label><input id="bkName" placeholder="Смирнова Анна"></div>
+              <div><label>Банк</label><input id="bkBank" placeholder="Т-Банк"></div>
+              <div><label>Номер карты / счёта</label><input id="bkAcc" placeholder="2200 7000 0000 0000"></div>
+              <div><label>Телефон для СБП</label><input id="bkPhone" placeholder="+7 900 000-00-00"></div>
+            </div>
+            <label>Дополнительно</label>
+            <input id="bkExtra" placeholder="Назначение: оплата за логотип">
+          </div>
+
+          <!-- Блок Оплата -->
+          <div id="p-pay" class="qr-form hide">
+            <label>Ссылка на оплату</label>
+            <input id="payUrl" placeholder="https://pay.example.com/invoice/123">
+            <label>Подпись</label>
+            <input id="payTitle" placeholder="Оплатить заказ">
+          </div>
+        </div>
+
+        <!-- Превью QR справа -->
+        <div class="qr-preview">
+          <div class="qr-box" id="qr"></div>
+          <div style="font-weight:700;text-align:center;margin-top:16px;font-size:18px" id="cap">Твой QR</div>
+          <div style="font-size:13px;color:var(--mute);text-align:center;min-height:20px;margin-top:4px" id="note"></div>
+          
+          <div class="colors" id="colors"></div>
+          <div class="row">
+            <input type="color" id="cc" title="Свой цвет">
+            <button class="pill" id="logoB">Логотип в центр</button>
+            <input type="file" id="logoF" accept="image/*" class="hide">
+          </div>
+          <div class="pills" id="styles">
+            <button class="pill on" data-s="round">Мягкие</button>
+            <button class="pill" data-s="dots">Точки</button>
+            <button class="pill" data-s="square">Квадраты</button>
+          </div>
+          <div class="acts">
+            <button class="btn pri" id="png">PNG</button>
+            <button class="btn sec" id="svg">SVG</button>
+            <button class="btn sec" id="print">Карточка A6</button>
+            <button class="btn sec" id="copy">Копировать</button>
+            <button class="btn sec" id="txt">.txt</button>
+          </div>
+          <div class="lib">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b style="font-size:13px">Мои QR</b>
+              <button class="btn add" id="saveL" style="margin:0;padding:6px 10px;font-size:12px">Сохранить</button>
+            </div>
+            <div id="libl"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: Записи -->
+    <div class="view" id="v-notes">
+      <div class="notes-layout">
+        <div class="notes-form">
+          <h2 style="font-size:22px;margin-bottom:16px">📝 Записи</h2>
+          <div class="two">
+            <div><label>Что записать</label><input id="recTitle" placeholder="Созвон с клиентом"></div>
+            <div><label>Время</label><input id="recTime" type="time"></div>
+          </div>
+          <div class="two">
+            <div><label>Цена (необязательно)</label><input id="recPrice" inputmode="numeric" placeholder="5000"></div>
+            <div><label>Валюта</label><input id="recCur" value="₽" maxlength="3"></div>
+          </div>
+          <label>Заметка</label>
+          <input id="recDesc" placeholder="Обсудить ТЗ">
+          <button class="btn pri" id="addRec" style="margin-top:20px;width:100%">+ Добавить запись</button>
+          <div class="stats" id="recStats"></div>
+        </div>
+        <div class="notes-list" id="recList"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: Кошелек -->
+    <div class="view" id="v-wallet">
+      <div class="wallet-layout">
+        <div class="wallet-form">
+          <h2 style="font-size:22px;margin-bottom:16px">💰 Кошелёк</h2>
+          <div class="balance">
+            <div class="lbl">Баланс</div>
+            <div class="val" id="balVal">0 ₽</div>
+          </div>
+          <div class="two">
+            <div><label>Сумма</label><input id="opAmt" inputmode="numeric" placeholder="1000"></div>
+            <div><label>Комментарий</label><input id="opNote" placeholder="За логотип"></div>
+          </div>
+          <div class="ops">
+            <button class="plus" id="opPlus">+ Доход</button>
+            <button class="minus" id="opMinus">− Расход</button>
+          </div>
+          <div class="stats" id="walletStats"></div>
+        </div>
+        <div class="wallet-list" id="opList"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- QR-кодировщик ---------- */
+const QR=(()=>{
+const ECC=[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+const NB=[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return r};
+const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+const divisor=d=>{const r=Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r};
+const rem=(data,div)=>{const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+function encode(text){
+  const bytes=Array.from(new TextEncoder().encode(text));
+  let ver=0;
+  for(let v=1;v<=40;v++){const cap=(Math.floor(raw(v)/8)-ECC[v-1]*NB[v-1])*8;if(4+(v<10?8:16)+bytes.length*8<=cap){ver=v;break}}
+  if(!ver)return null;
+  const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+  const capBits=(Math.floor(raw(ver)/8)-ECC[ver-1]*NB[ver-1])*8;
+  put(0,Math.min(4,capBits-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let p=0xEC;bits.length<capBits;p^=0xEC^0x11)put(p,8);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}
+  const nb=NB[ver-1],el=ECC[ver-1],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=divisor(el);
+  const blocks=[];let k=0;
+  for(let i=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+  const all=[];
+  for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!=sl-el||j>=ns)all.push(b[i])});
+  const size=ver*4+17;
+  const m=Array.from({length:size},()=>Array(size).fill(false)),fn=Array.from({length:size},()=>Array(size).fill(false));
+  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<size&&y<size){m[y][x]=v;fn[y][x]=true}};
+  for(let i=0;i<size;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!=2&&d!=4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  let al=[];
+  if(ver>1){const n=Math.floor(ver/7)+2,st=ver==32?26:Math.ceil((ver*4+4)/(n*2-2))*2;al=[6];for(let p=size-7;al.length<n;p-=st)al.splice(1,0,p)}
+  al.forEach((cy,i)=>al.forEach((cx,j)=>{if((i==0&&j==0)||(i==0&&j==al.length-1)||(i==al.length-1&&j==0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}));
+  const fmt=mask=>{let r=mask;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((mask<<10)|r)^0x5412,g=i=>((b>>>i)&1)!=0;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const v=((b>>>i)&1)!=0,a=size-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v)}}
+  let i=0;
+  for(let right=size-1;right>=1;right-=2){if(right==6)right=5;
+    for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?size-1-vert:vert;
+      if(!fn[y][x]&&i<all.length*8){m[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)!=0;i++}}}
+  const mask=n=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++){let c;
+    switch(n){case 0:c=(x+y)%2==0;break;case 1:c=y%2==0;break;case 2:c=x%3==0;break;case 3:c=(x+y)%3==0;break;
+    case 4:c=(Math.floor(x/3)+Math.floor(y/2))%2==0;break;case 5:c=x*y%2+x*y%3==0;break;case 6:c=(x*y%2+x*y%3)%2==0;break;default:c=((x+y)%2+x*y%3)%2==0}
+    if(!fn[y][x]&&c)m[y][x]=!m[y][x]}};
+  const pen=()=>{let p=0;
+    for(let a=0;a<size;a++){let r=1,c=1;for(let b=1;b<size;b++){if(m[a][b]==m[a][b-1]){if(++r==5)p+=3;else if(r>5)p++}else r=1;if(m[b][a]==m[b-1][a]){if(++c==5)p+=3;else if(c>5)p++}else c=1}}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]==m[y][x+1]&&m[y][x]==m[y+1][x]&&m[y][x]==m[y+1][x+1])p+=3;
+    return p};
+  let best=0,bp=1e9;
+  for(let n=0;n<8;n++){mask(n);fmt(n);const p=pen();if(p<bp){bp=p;best=n}mask(n)}
+  mask(best);fmt(best);
+  return {size,m,fn,ver};
+}
+return {encode};
+})();
+
+/* ---------- Приложение ---------- */
+const $=id=>document.getElementById(id);
+const COLORS=['#1c2333','#5b6cff','#12906b','#d6336c','#e8590c','#7048e8'];
+const F=['name','role','cont','cur','url','ltitle','cn','cr','ct','ce','cu','wapp','wnum','wmsg','ntitle','ntext','bkName','bkBank','bkAcc','bkPhone','bkExtra','payUrl','payTitle'];
+let S={tab:'menu',color:COLORS[0],style:'round',logo:'',svcs:[{n:'Логотип',p:'5000'},{n:'Баннер для соцсетей',p:'1500'}]},lib=[];
+let notes=[], wallet=[];
+try{
+  lib=JSON.parse(localStorage.getItem('qrlib')||'[]');
+  notes=JSON.parse(localStorage.getItem('qrnotes')||'[]');
+  wallet=JSON.parse(localStorage.getItem('qrwallet')||'[]');
+  const old=JSON.parse(localStorage.getItem('qrmenu')||'null');if(old)S=Object.assign(S,old);
+  
+  // Очистка от «123» в валюте
+  const v=JSON.parse(localStorage.getItem('qrmenu_f')||'{}');
+  F.forEach(k=>{
+    if(v[k]!=null){
+      if(k==='cur'||k==='recCur') v[k]=v[k].replace(/[0-9]/g,'').trim()||'₽';
+      $(k).value=v[k];
+    }
+  });
+  if(localStorage.getItem('qrtheme')=='dark')document.body.classList.add('dark');
+}catch(e){}
+
+function getSafeCur(val){let c=(val||'').replace(/[0-9]/g,'').trim();return c||'₽';}
+
+const fields=()=>{const v={};F.forEach(k=>v[k]=$(k).value);return v};
+function save(){try{localStorage.setItem('qrmenu',JSON.stringify(S));localStorage.setItem('qrmenu_f',JSON.stringify(fields()))}catch(e){}}
+function saveNotes(){try{localStorage.setItem('qrnotes',JSON.stringify(notes))}catch(e){}}
+function saveWallet(){try{localStorage.setItem('qrwallet',JSON.stringify(wallet))}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function download(href,name){const a=document.createElement('a');a.href=href;a.download=name;a.click()}
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('qrtheme',document.body.classList.contains('dark')?'dark':'light')}catch(e){}};
+
+/* ===== Меню ===== */
+document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#menu button').forEach(x=>x.classList.toggle('on',x==b));
+  ['qr','notes','wallet'].forEach(f=>$('v-'+f).classList.toggle('on',f==b.dataset.f));
+});
+
+/* ===== Новый переключатель QR ===== */
+document.querySelectorAll('#qrSwitch button').forEach(b=>b.onclick=()=>{
+  S.tab = b.dataset.t;
+  document.querySelectorAll('#qrSwitch button').forEach(x=>x.classList.toggle('on',x==b));
+  document.querySelectorAll('.qr-form').forEach(f => f.classList.add('hide'));
+  const activeForm = $('p-' + S.tab);
+  if (activeForm) activeForm.classList.remove('hide');
+  upd();
+});
+
+function drawSvcs(){
+  const box=$('svcs');box.innerHTML='';
+  S.svcs.forEach((s,i)=>{
+    const r=document.createElement('div');r.className='svc';
+    r.innerHTML='<input placeholder="Услуга"><input placeholder="Цена"><button class="x">×</button>';
+    const [a,b,x]=r.children;a.value=s.n;b.value=s.p;
+    a.oninput=()=>{s.n=a.value;upd()};b.oninput=()=>{s.p=b.value;upd()};
+    x.onclick=()=>{S.svcs.splice(i,1);drawSvcs();upd()};
+    box.appendChild(r);
+  });
+}
+function url(v){v=v.trim();if(!v)return'';if(v[0]=='@')return'https://t.me/'+v.slice(1);if(/^[a-z]+:\/\//i.test(v))return v;return'https://'+v}
+
+function payload(){
+  const E={text:'',cap:'',sub:''};
+  if(S.tab=='link'){const u=url($('url').value);return u?{text:u,cap:$('ltitle').value.trim()||'Ссылка',sub:u.replace(/^https?:\/\//,'')}:E}
+  if(S.tab=='chat'){const n=$('wnum').value.trim();if(!n)return E;
+    if($('wapp').value=='wa'){const d=n.replace(/\D/g,'');if(!d)return E;const m=$('wmsg').value.trim();return{text:'https://wa.me/'+d+(m?'?text='+encodeURIComponent(m):''),cap:'Напиши мне в WhatsApp',sub:n}}
+    return{text:'https://t.me/'+n.replace(/^@/,''),cap:'Напиши мне в Telegram',sub:n}}
+  if(S.tab=='card'){
+    const n=$('cn').value.trim();if(!n&&!$('ct').value&&!$('ce').value)return E;
+    const L=['BEGIN:VCARD','VERSION:3.0','FN:'+n,'N:;'+n+';;;'];
+    if($('cr').value)L.push('TITLE:'+$('cr').value.trim());
+    if($('ct').value)L.push('TEL:'+$('ct').value.trim());
+    if($('ce').value)L.push('EMAIL:'+$('ce').value.trim());
+    if($('cu').value)L.push('URL:'+url($('cu').value));
+    L.push('END:VCARD');return{text:L.join('\n'),cap:n||'Визитка',sub:$('cr').value.trim()}
+  }
+  if(S.tab=='note'){
+    const t=$('ntitle').value.trim(),x=$('ntext').value.trim();
+    if(!x)return E;
+    return{text:(t?t+'\n\n':'')+x,cap:t||'Заметка',sub:x.slice(0,40)+(x.length>40?'…':'')};
+  }
+  if(S.tab=='bank'){
+    const n=$('bkName').value.trim(),b=$('bkBank').value.trim(),a=$('bkAcc').value.trim(),p=$('bkPhone').value.trim(),e=$('bkExtra').value.trim();
+    if(!a&&!p)return E;
+    let t='Реквизиты для перевода'+(n?'\nПолучатель: '+n:'')+(b?'\nБанк: '+b:'')+(a?'\nСчёт/карта: '+a:'')+(p?'\nСБП: '+p:'')+(e?'\n'+e:'');
+    return{text:t,cap:'Реквизиты',sub:[n,b].filter(Boolean).join(' · ')};
+  }
+  if(S.tab=='pay'){
+    const u=url($('payUrl').value);if(!u)return E;
+    return{text:u,cap:$('payTitle').value.trim()||'Оплата',sub:u.replace(/^https?:\/\//,'')};
+  }
+  const n=$('name').value.trim(),r=$('role').value.trim(),c=getSafeCur($('cur').value);
+  const rows=S.svcs.filter(s=>s.n.trim()).map(s=>'• '+s.n.trim()+(s.p.trim()?' — '+s.p.trim()+' '+c:''));
+  if(!n&&!rows.length)return E;
+  let t=(n||'Услуги')+(r?' — '+r:'');
+  if(rows.length)t+='\n\nУслуги и цены:\n'+rows.join('\n');
+  if($('cont').value.trim())t+='\n\nНаписать: '+$('cont').value.trim();
+  return{text:t,cap:n||'Услуги и цены',sub:[r,$('cont').value.trim()].filter(Boolean).join(' · ')};
+}
+
+let svgStr='',curText='',curP=null;
+function build(text,color,style,logo){
+  const q=QR.encode(text);if(!q)return null;
+  const pad=3,N=q.size+pad*2,sq=style=='square',dt=style=='dots';let d='';
+  const inF=(x,y)=>(x<8&&y<8)||(x>=q.size-8&&y<8)||(x<8&&y>=q.size-8);
+  for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.m[y][x]&&!inF(x,y)){
+    d+=dt?`<circle cx="${x+pad+.5}" cy="${y+pad+.5}" r=".42"/>`:`<rect x="${x+pad+(sq?0:.04)}" y="${y+pad+(sq?0:.04)}" width="${sq?1.02:.92}" height="${sq?1.02:.92}" rx="${sq?0:.36}"/>`}
+  const fd=(x,y)=>`<rect x="${x+pad+.5}" y="${y+pad+.5}" width="6" height="6" rx="${sq?0:2}" fill="none" stroke="${color}" stroke-width="1"/><rect x="${x+pad+2}" y="${y+pad+2}" width="3" height="3" rx="${sq?0:1.1}"/>`;
+  d+=fd(0,0)+fd(q.size-7,0)+fd(0,q.size-7);
+  let lg='';
+  if(logo&&q.ver>=3){const L=Math.round(N*.19),o=(N-L)/2;lg=`<rect x="${o-.8}" y="${o-.8}" width="${L+1.6}" height="${L+1.6}" rx="${(L+1.6)/3.2}" fill="#fff"/><image href="${logo}" x="${o}" y="${o}" width="${L}" height="${L}" preserveAspectRatio="xMidYMid meet"/>`}
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${N} ${N}"><rect width="${N}" height="${N}" fill="#fff"/><g fill="${color}">${d}</g>${lg}</svg>`;
+}
+function upd(){
+  const p=payload(),note=$('note');curText=p.text;curP=p;
+  document.querySelectorAll('#styles .pill').forEach(b=>b.classList.toggle('on',b.dataset.s==S.style));
+  if(!p.text){$('qr').innerHTML='<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="3" y="3" width="4" height="4" rx="1.4" fill="#e8ecf4"/></svg>';svgStr='';$('cap').textContent='Твой QR';note.textContent='Заполни поля слева';save();return}
+  const s=build(p.text,S.color,S.style,S.logo);
+  if(!s){note.textContent='Слишком много текста';svgStr='';save();return}
+  svgStr=s;$('qr').innerHTML=s;$('cap').textContent=p.cap;
+  const len=new TextEncoder().encode(p.text).length;
+  note.textContent=len>900?'Плотный QR':(S.logo&&len<30?'Мало текста для логотипа':'Готово');
+  save();
+}
+function drawColors(){
+  $('colors').innerHTML='';
+  COLORS.forEach(c=>{const b=document.createElement('button');b.className='dot'+(c==S.color?' on':'');b.style.background=c;
+    b.onclick=()=>{S.color=c;drawColors();upd()};$('colors').appendChild(b)});
+  $('cc').value=S.color.length==7?S.color:'#1c2333';
+}
+$('cc').oninput=()=>{S.color=$('cc').value;drawColors();upd()};
+document.querySelectorAll('#styles .pill').forEach(b=>b.onclick=()=>{S.style=b.dataset.s;upd()});
+$('logoB').onclick=()=>{if(S.logo){S.logo='';$('logoB').textContent='Логотип в центр';upd();return}$('logoF').click()};
+$('logoF').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),k=Math.min(160/im.width,160/im.height);g.drawImage(im,(160-im.width*k)/2,(160-im.height*k)/2,im.width*k,im.height*k);S.logo=c.toDataURL('image/png');$('logoB').textContent='Убрать логотип';upd()};im.src=r.result};r.readAsDataURL(f)};
+
+const svgImg=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+$('png').onclick=async()=>{if(!svgStr)return toast('Нет данных');const im=await svgImg(svgStr),c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1024,1024);g.drawImage(im,0,0,1024,1024);download(c.toDataURL('image/png'),'qr.png');toast('PNG сохранён')};
+$('svg').onclick=()=>{if(!svgStr)return toast('Нет данных');download(URL.createObjectURL(new Blob([svgStr],{type:'image/svg+xml'})),'qr.svg')};
+$('print').onclick=async()=>{if(!svgStr)return toast('Нет данных');const im=await svgImg(svgStr),W=1240,H=1748,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#f5f7fb';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.shadowColor='rgba(40,55,110,.12)';g.shadowBlur=60;g.shadowOffsetY=20;rr(g,70,70,W-140,H-140,90);g.fill();g.shadowColor='transparent';g.textAlign='center';g.fillStyle=S.color;g.font='700 70px sans-serif';g.fillText('Наведи камеру',W/2,260);g.fillStyle='#7b8498';g.font='40px sans-serif';g.fillText('и узнай всё обо мне',W/2,330);g.strokeStyle='#e8ecf4';g.lineWidth=4;rr(g,170,420,900,900,70);g.stroke();g.drawImage(im,190,440,860,860);g.fillStyle='#1c2333';g.font='700 76px sans-serif';g.fillText((curP.cap||'').slice(0,28),W/2,1470);g.fillStyle='#7b8498';g.font='42px sans-serif';g.fillText((curP.sub||'').slice(0,44),W/2,1545);download(c.toDataURL('image/png'),'qr-card.png');toast('Сохранено')};
+$('copy').onclick=()=>{if(!curText)return toast('Нет данных');(navigator.clipboard?navigator.clipboard.writeText(curText):Promise.reject()).then(()=>toast('Скопировано'),()=>toast('Ошибка'))};
+$('txt').onclick=()=>{if(!curText)return toast('Нет данных');download(URL.createObjectURL(new Blob([curText],{type:'text/plain'})),'qr.txt')};
+
+function drawLib(){
+  const b=$('libl');b.innerHTML=lib.length?'':'<p style="font-size:12px;color:var(--mute);margin-top:6px">Пусто</p>';
+  lib.forEach((it,i)=>{const d=document.createElement('div');d.className='li';
+    d.innerHTML='<span></span><button class="open">Открыть</button><button class="del">×</button>';
+    d.children[0].textContent=it.name;
+    d.children[1].onclick=()=>{S=Object.assign(S,it.S,{svcs:JSON.parse(JSON.stringify(it.S.svcs))});F.forEach(k=>{if(it.f[k]!=null)$(k).value=it.f[k]});S.tab=it.S.tab;document.querySelector(`#qrSwitch button[data-t="${S.tab}"]`).click();drawSvcs();drawColors();$('logoB').textContent=S.logo?'Убрать логотип':'Логотип в центр';upd();toast('Открыто')};
+    d.children[2].onclick=()=>{lib.splice(i,1);saveLib();drawLib()};b.appendChild(d)});
+}
+function saveLib(){try{localStorage.setItem('qrlib',JSON.stringify(lib))}catch(e){}}
+$('saveL').onclick=()=>{if(!curText)return toast('Нет данных');lib.push({name:curP.cap||'Без названия',S:JSON.parse(JSON.stringify(S)),f:fields()});saveLib();drawLib();toast('Сохранено')};
+
+F.forEach(k=>$(k).addEventListener('input',upd));
+$('ntext').addEventListener('input',()=>{$('noteCount').textContent=$('ntext').value.length+' символов'});
+$('wapp').addEventListener('change',upd);
+$('addS').onclick=()=>{S.svcs.push({n:'',p:''});drawSvcs();upd();const i=document.querySelectorAll('.svc');i[i.length-1].children[0].focus()};
+
+// Инициализация переключателя
+document.querySelector(`#qrSwitch button[data-t="${S.tab}"]`).click();
+
+if(S.logo)$('logoB').textContent='Убрать логотип';
+$('noteCount').textContent=$('ntext').value.length+' символов';
+
+/* ===== Записи ===== */
+function fmtMoney(n,cur){return (Math.round(n*100)/100).toLocaleString('ru-RU')+' '+getSafeCur(cur)}
+function drawNotes(){
+  const list=$('recList');
+  if(!notes.length){list.innerHTML='<div class="empty">Нет записей</div>';$('recStats').innerHTML='';return}
+  list.innerHTML='';
+  notes.forEach((n,i)=>{
+    const d=document.createElement('div');d.className='rec'+(n.done?' done':'');
+    d.innerHTML=`<button class="check${n.done?' on':''}">✓</button>
+      <div class="info"><div class="t">${esc(n.title)}</div>
+      <div class="meta">${n.time?'<span class="time">🕒 '+esc(n.time)+'</span>':''}${n.price?'<span class="price">'+fmtMoney(n.price,n.cur)+'</span>':''}${n.desc?'<span>'+esc(n.desc)+'</span>':''}</div></div>
+      <button class="rem">×</button>`;
+    d.querySelector('.check').onclick=()=>{n.done=!n.done;saveNotes();drawNotes()};
+    d.querySelector('.rem').onclick=()=>{notes.splice(i,1);saveNotes();drawNotes()};
+    list.appendChild(d);
+  });
+  const total=notes.reduce((s,n)=>s+(+n.price||0),0);
+  const doneCount=notes.filter(n=>n.done).length;
+  $('recStats').innerHTML=`<div>Всего<b>${notes.length}</b></div><div>Выполнено<b>${doneCount}</b></div><div>Сумма<b>${fmtMoney(total,notes[0]?.cur||'₽')}</b></div>`;
+}
+$('addRec').onclick=()=>{
+  const title=$('recTitle').value.trim();if(!title)return toast('Введите текст');
+  notes.unshift({title,time:$('recTime').value,price:+$('recPrice').value||0,cur:getSafeCur($('recCur').value),desc:$('recDesc').value.trim(),done:false,created:Date.now()});
+  $('recTitle').value='';$('recTime').value='';$('recPrice').value='';$('recDesc').value='';
+  saveNotes();drawNotes();toast('Добавлено');
+};
+
+/* ===== Кошелёк ===== */
+function drawWallet(){
+  const bal=wallet.reduce((s,o)=>s+(o.type=='in'?o.amt:-o.amt),0);
+  const cur=getSafeCur(wallet[0]?.cur||'₽');
+  const bv=$('balVal');bv.textContent=fmtMoney(bal,cur);bv.classList.toggle('neg',bal<0);
+  const income=wallet.filter(o=>o.type=='in').reduce((s,o)=>s+o.amt,0);
+  const outcome=wallet.filter(o=>o.type=='out').reduce((s,o)=>s+o.amt,0);
+  $('walletStats').innerHTML=`<div>Доход<b style="color:var(--ok)">+${fmtMoney(income,cur)}</b></div><div>Расход<b style="color:var(--warn)">−${fmtMoney(outcome,cur)}</b></div>`;
+  const list=$('opList');
+  if(!wallet.length){list.innerHTML='<div class="empty">Нет операций</div>';return}
+  list.innerHTML='';
+  wallet.forEach((o,i)=>{
+    const d=document.createElement('div');d.className='op';
+    const dt=new Date(o.ts);const ds=dt.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+    d.innerHTML=`<span class="date">${ds}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.note)||'—'}</span>
+      <span class="amt ${o.type=='in'?'p':'m'}">${o.type=='in'?'+':'−'}${fmtMoney(o.amt,o.cur)}</span>
+      <button class="rem">×</button>`;
+    d.querySelector('.rem').onclick=()=>{wallet.splice(i,1);saveWallet();drawWallet()};
+    list.appendChild(d);
+  });
+}
+function addOp(type){
+  const amt=+$('opAmt').value;if(!amt||amt<=0)return toast('Введите сумму');
+  const cur=(wallet[0]?.cur)||getSafeCur($('cur').value);
+  wallet.unshift({type,amt,note:$('opNote').value.trim(),cur,ts:Date.now()});
+  $('opAmt').value='';$('opNote').value='';
+  saveWallet();drawWallet();toast(type=='in'?'Доход добавлен':'Расход добавлен');
+}
+$('opPlus').onclick=()=>addOp('in');
+$('opMinus').onclick=()=>addOp('out');
+
+/* init */
+drawSvcs();drawColors();drawLib();upd();drawNotes();drawWallet();
+</script>
+</body>
+</html>
